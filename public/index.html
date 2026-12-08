@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Atelier Nova — Interior Design & Architecture Studio</title>
+<meta name="description" content="A premium interior design and architecture studio. Residential interiors, modular kitchens, luxury living spaces and turnkey delivery.">
+<meta name="theme-color" content="#F7F3EB">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Manrope:wght@200;300;400;500;600&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+
+<link rel="preload" as="image" href="media/posters/living-room.jpg">
+</head>
+<body>
+
+<!-- ============================================================ LOADER -->
+<div class="loader" id="loader" role="status" aria-live="polite" aria-label="Loading">
+  <div class="loader__half loader__half--top"></div>
+  <div class="loader__half loader__half--bottom"></div>
+  <div class="loader__inner">
+    <svg class="loader__emblem" viewBox="0 0 120 120" aria-hidden="true">
+      <rect class="e-line" x="22" y="42" width="76" height="56"/>
+      <path class="e-line" d="M14 44 L60 12 L106 44"/>
+      <path class="e-line" d="M46 98 L46 66 L74 66 L74 98"/>
+      <path class="e-line" d="M60 12 L60 66"/>
+      <circle class="e-dot" cx="60" cy="60" r="2.5"/>
+    </svg>
+    <div class="loader__count"><span id="loaderCount">000</span></div>
+    <div class="loader__bar"><i id="loaderBar"></i></div>
+    <p class="loader__msg" id="loaderMsg">Preparing the space</p>
+  </div>
+</div>
+
+<!-- ============================================================ CURSOR -->
+<div class="cursor" id="cursor" aria-hidden="true">
+  <div class="cursor__dot"></div>
+  <div class="cursor__ring"><span class="cursor__label" id="cursorLabel"></span></div>
+</div>
+
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ============================================================ NAV -->
+<header class="nav" id="nav">
+  <a class="nav__brand" href="#top" data-cursor="HOME">
+    <svg class="nav__mark" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M16 2 L30 16 L16 30 L2 16 Z"/>
+      <path d="M16 9 L23 16 L16 23 L9 16 Z"/>
+    </svg>
+    <span class="nav__name" data-site="name">Atelier Nova</span>
+  </a>
+
+  <nav class="nav__links" aria-label="Primary">
+    <a href="#top"      data-roll><span>Home</span><span>Home</span></a>
+    <a href="#about"    data-roll><span>About</span><span>About</span></a>
+    <a href="#spaces"   data-roll><span>Projects</span><span>Projects</span></a>
+    <a href="#services" data-roll><span>Services</span><span>Services</span></a>
+    <a href="#process"  data-roll><span>Process</span><span>Process</span></a>
+    <a href="#contact"  data-roll><span>Contact</span><span>Contact</span></a>
+  </nav>
+
+  <div class="nav__right">
+    <span class="nav__loc mono" data-site="location">Mumbai, India</span>
+    <a class="btn btn--ghost magnetic" href="#contact" data-cursor="ENQUIRE"><span>Start a Project</span></a>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+      <i></i><i></i>
+    </button>
+  </div>
+</header>
+
+<!-- ============================================================ MOBILE MENU -->
+<div class="menu" id="menu" aria-hidden="true">
+  <nav class="menu__links" aria-label="Mobile">
+    <a href="#top"><em>01</em>Home</a>
+    <a href="#about"><em>02</em>About</a>
+    <a href="#spaces"><em>03</em>Projects</a>
+    <a href="#services"><em>04</em>Services</a>
+    <a href="#process"><em>05</em>Process</a>
+    <a href="#contact"><em>06</em>Contact</a>
+  </nav>
+  <div class="menu__foot">
+    <a data-site="email-link" href="#"><span data-site="email">studio@ateliernova.com</span></a>
+    <a data-site="phone-link" href="#"><span data-site="phone">+91 00000 00000</span></a>
+  </div>
+</div>
+
+<main id="top">
+
+<!-- ============================================================ HERO -->
+<!-- Deliberately wordless: nothing but the footage, a frame and two
+     non-textual scroll indicators. Room labels are screen-reader only. -->
+<section class="hero" id="hero" aria-label="Four interior spaces">
+  <div class="hero__stage" id="heroStage">
+
+    <div class="hero__frame" id="heroFrame">
+      <div class="hero__media" id="heroMedia"><!-- video layers injected --></div>
+      <div class="hero__vignette"></div>
+      <div class="hero__arch" aria-hidden="true"></div>
+    </div>
+
+    <div class="hero__right">
+      <ul class="hero__nav" id="heroNav"></ul>
+      <div class="hero__progress"><i id="heroProgress"></i></div>
+    </div>
+
+    <div class="hero__bottom">
+      <i class="hero__scroll-line" aria-hidden="true"><b></b></i>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================ MARQUEE -->
+<section class="marquee-wrap" aria-hidden="true">
+  <div class="marquee" data-dir="1"><div class="marquee__row" id="mq1"></div></div>
+  <div class="marquee marquee--alt" data-dir="-1"><div class="marquee__row" id="mq2"></div></div>
+</section>
+
+<!-- ============================================================ ABOUT -->
+<section class="about" id="about">
+  <div class="shell">
+    <div class="sec-head">
+      <span class="sec-num mono">01</span>
+      <span class="sec-label mono">About the studio</span>
+    </div>
+
+    <h2 class="about__title reveal-mask">
+      More than interiors.<br><em>A way of living.</em>
+    </h2>
+
+    <div class="about__grid">
+      <div class="about__col">
+        <p class="illuminate" id="aboutPara">We believe exceptional interiors are not simply designed to be seen. They are designed to be experienced. Every material, proportion, texture and detail contributes to the way a space feels and functions.</p>
+        <div class="about__stats">
+          <div><strong>140+</strong><span class="mono">Homes delivered</span></div>
+          <div><strong>18</strong><span class="mono">Years in practice</span></div>
+          <div><strong>100%</strong><span class="mono">In-house execution</span></div>
+        </div>
+      </div>
+
+      <div class="about__col about__col--media">
+        <figure class="plate" data-parallax="12">
+          <img src="media/portfolio/living-room.webp" alt="A completed living room by the studio" loading="lazy" decoding="async" width="960" height="423">
+          <figcaption class="mono">Living Room — Residential</figcaption>
+        </figure>
+        <div class="rule" aria-hidden="true"></div>
+        <blockquote class="about__quote">
+          <p>“Luxury is in the details.”</p>
+          <cite class="mono">Studio philosophy</cite>
+        </blockquote>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PROCESS -->
+<section class="process" id="process">
+  <div class="process__intro shell">
+    <div class="sec-head">
+      <span class="sec-num mono">02</span>
+      <span class="sec-label mono">Our design process</span>
+    </div>
+    <h2 class="process__title reveal-mask">From first sketch<br><em>to final detail.</em></h2>
+  </div>
+  <div class="process__viewport" id="processViewport">
+    <div class="process__track" id="processTrack"><!-- cards injected --></div>
+  </div>
+</section>
+
+<!-- ============================================================ SIGNATURE SPACES -->
+<section class="spaces" id="spaces">
+  <div class="shell">
+    <div class="sec-head">
+      <span class="sec-num mono">03</span>
+      <span class="sec-label mono">Signature spaces</span>
+    </div>
+    <h2 class="spaces__title reveal-mask">Four spaces.<br><em>One design philosophy.</em></h2>
+    <div class="spaces__grid" id="spacesGrid"><!-- cards injected --></div>
+  </div>
+</section>
+
+<!-- ============================================================ MATERIALS -->
+<section class="materials" id="materials">
+  <div class="shell materials__shell">
+    <div class="materials__sticky">
+      <div class="sec-head">
+        <span class="sec-num mono">04</span>
+        <span class="sec-label mono">Materials &amp; craftsmanship</span>
+      </div>
+      <h2 class="materials__title">Beauty lives<br><em>in the details.</em></h2>
+      <p class="materials__note">A considered palette, specified for how it ages — not only for how it photographs.</p>
+      <div class="materials__swatch" id="matSwatch" aria-hidden="true"></div>
+    </div>
+    <ol class="materials__list" id="matList"><!-- items injected --></ol>
+  </div>
+</section>
+
+<!-- ============================================================ SERVICES -->
+<section class="services" id="services">
+  <div class="shell">
+    <div class="sec-head">
+      <span class="sec-num mono">05</span>
+      <span class="sec-label mono">What we do</span>
+    </div>
+    <h2 class="services__title reveal-mask">Thoughtfully designed.<br><em>Beautifully delivered.</em></h2>
+    <ul class="services__list" id="servicesList"><!-- rows injected --></ul>
+  </div>
+</section>
+
+<!-- ============================================================ FEATURED FILM -->
+<section class="film" id="film">
+  <div class="film__media">
+    <video id="filmVideo" muted playsinline loop preload="none"
+           poster="media/posters/living-room.jpg"
+           data-src="media/hero/living-room.mp4"
+           data-src-mobile="media/hero/living-room-m.mp4"></video>
+    <div class="film__scrim"></div>
+  </div>
+  <div class="film__copy shell">
+    <span class="mono film__label">Featured film</span>
+    <h2 class="film__title">Spaces that feel<br><em>like home.</em></h2>
+    <p>Every corner has a purpose. Nothing is placed without a reason.</p>
+  </div>
+</section>
+
+<!-- ============================================================ STATEMENT -->
+<section class="statement" id="statement">
+  <div class="shell">
+    <p class="statement__line" data-from="-1">Less noise.</p>
+    <p class="statement__line" data-from="1">More meaning.</p>
+    <p class="statement__line" data-from="-1">Better living.</p>
+  </div>
+</section>
+
+<!-- ============================================================ TESTIMONIALS -->
+<section class="quotes" id="quotes">
+  <div class="shell">
+    <div class="sec-head">
+      <span class="sec-num mono">06</span>
+      <span class="sec-label mono">Testimonials</span>
+    </div>
+    <h2 class="quotes__title reveal-mask">Designed together.<br><em>Remembered forever.</em></h2>
+
+    <p class="quotes__demo mono">Demo content — replace in <code>TESTIMONIALS</code> before publishing.</p>
+
+    <div class="quotes__viewport">
+      <div class="quotes__track" id="quotesTrack"><!-- slides injected --></div>
+    </div>
+
+    <div class="quotes__controls">
+      <button class="qbtn" id="qPrev" aria-label="Previous testimonial" data-cursor="PREV">&#8592;</button>
+      <ol class="quotes__dots" id="quotesDots"></ol>
+      <button class="qbtn" id="qNext" aria-label="Next testimonial" data-cursor="NEXT">&#8594;</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ CONTACT -->
+<section class="contact" id="contact">
+  <div class="shell">
+    <div class="sec-head">
+      <span class="sec-num mono">07</span>
+      <span class="sec-label mono">Start a project</span>
+    </div>
+    <h2 class="contact__title reveal-mask">Let's create<br><em>something meaningful.</em></h2>
+
+    <div class="contact__grid">
+      <form class="form" id="form" novalidate>
+        <div class="field">
+          <label for="f-name">Name</label>
+          <input id="f-name" name="name" type="text" autocomplete="name" required>
+          <small class="err" data-err="name"></small>
+        </div>
+        <div class="field">
+          <label for="f-email">Email</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" required>
+          <small class="err" data-err="email"></small>
+        </div>
+        <div class="field">
+          <label for="f-phone">Phone</label>
+          <input id="f-phone" name="phone" type="tel" autocomplete="tel" required>
+          <small class="err" data-err="phone"></small>
+        </div>
+        <div class="field">
+          <label for="f-type">Project type</label>
+          <select id="f-type" name="projectType" required>
+            <option value="">Select…</option>
+            <option>Residential interiors</option>
+            <option>Luxury home design</option>
+            <option>Modular kitchen</option>
+            <option>Bedroom &amp; living spaces</option>
+            <option>Commercial interiors</option>
+            <option>Consultation only</option>
+          </select>
+          <small class="err" data-err="projectType"></small>
+        </div>
+        <div class="field">
+          <label for="f-loc">Property location</label>
+          <input id="f-loc" name="location" type="text" required>
+          <small class="err" data-err="location"></small>
+        </div>
+        <div class="field">
+          <label for="f-budget">Approximate budget</label>
+          <select id="f-budget" name="budget" required>
+            <option value="">Select…</option>
+            <option>Under ₹15 lakh</option>
+            <option>₹15 – 40 lakh</option>
+            <option>₹40 lakh – 1 crore</option>
+            <option>Above ₹1 crore</option>
+            <option>Not decided yet</option>
+          </select>
+          <small class="err" data-err="budget"></small>
+        </div>
+        <div class="field field--wide">
+          <label for="f-msg">Tell us about the project</label>
+          <textarea id="f-msg" name="message" rows="4" required></textarea>
+          <small class="err" data-err="message"></small>
+        </div>
+
+        <div class="form__foot">
+          <button type="submit" class="btn btn--solid magnetic" id="formSubmit" data-cursor="SEND">
+            <span>Submit enquiry</span>
+          </button>
+          <p class="form__status" id="formStatus" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+
+      <aside class="contact__aside">
+        <div class="contact__ctas">
+          <a class="cta magnetic" data-site="phone-link" href="#" data-cursor="CALL">
+            <span class="mono">Call the studio</span>
+            <strong data-site="phone">+91 00000 00000</strong>
+          </a>
+          <a class="cta magnetic" data-site="whatsapp-link" href="#" target="_blank" rel="noopener" data-cursor="CHAT">
+            <span class="mono">WhatsApp enquiry</span>
+            <strong>Message us</strong>
+          </a>
+          <a class="cta magnetic" data-site="email-link" href="#" data-cursor="EMAIL">
+            <span class="mono">Email the studio</span>
+            <strong data-site="email">studio@ateliernova.com</strong>
+          </a>
+        </div>
+        <div class="contact__addr">
+          <span class="mono">Studio</span>
+          <p data-site="address">—</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============================================================ FOOTER -->
+<footer class="footer" id="footer">
+  <div class="shell">
+    <div class="footer__cols">
+      <div class="footer__col">
+        <span class="mono">Studio</span>
+        <p data-site="name">Atelier Nova</p>
+        <p data-site="address">—</p>
+      </div>
+      <div class="footer__col">
+        <span class="mono">Navigate</span>
+        <a href="#about">About</a>
+        <a href="#spaces">Projects</a>
+        <a href="#services">Services</a>
+        <a href="#process">Process</a>
+      </div>
+      <div class="footer__col" id="footerServices">
+        <span class="mono">Services</span>
+      </div>
+      <div class="footer__col">
+        <span class="mono">Connect</span>
+        <a data-site="email-link" href="#"><span data-site="email">—</span></a>
+        <a data-site="phone-link" href="#"><span data-site="phone">—</span></a>
+        <a data-site="instagram" href="#" target="_blank" rel="noopener">Instagram</a>
+      </div>
+    </div>
+
+    <div class="footer__mark" id="footerMark" aria-hidden="true"></div>
+
+    <div class="footer__base">
+      <p class="mono">&copy; <span id="year"></span> <span data-site="name">Atelier Nova</span>. All rights reserved.</p>
+      <p class="footer__closing">Spaces worth coming home to.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>

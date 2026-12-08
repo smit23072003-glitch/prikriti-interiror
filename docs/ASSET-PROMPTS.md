@@ -1,0 +1,132 @@
+# Asset reference
+
+## Source videos
+
+Four Google Flow / Veo 3 clips live in `public/video/`. They are the original
+downloads and are treated as read-only masters — `scripts/process.sh` reads them
+and never writes back to that folder.
+
+| File | Space | Resolution | Aspect | Duration | FPS | Frames | Size |
+|------|-------|-----------|--------|----------|-----|--------|------|
+| `balcony.mp4` | Outdoor terrace | 1280 × 720 | 16:9 | 10.03 s | 24 | 240 | 6.0 MB |
+| `kitchen.mp4` | Kitchen & dining | 1280 × 720 | 16:9 | 10.03 s | 24 | 240 | 4.5 MB |
+| `bedroom.mp4` | Bedroom | 1280 × 720 | 16:9 | 10.03 s | 24 | 240 | 5.3 MB |
+| `living-room.mp4` | Living room | 1280 × 720 | 16:9 | 10.03 s | 24 | 240 | 4.7 MB |
+
+All four are H.264 / yuv420p video with a 48 kHz stereo AAC track. The audio is
+dropped during processing — the site never plays sound.
+
+Because the masters are already 1280 wide, the desktop hero encode is a
+re-encode at native resolution, not an upscale. Nothing is ever scaled up.
+
+## The Veo sparkle watermark
+
+Every clip carries Google's four-point sparkle watermark. It is **static for the
+entire duration** and sits in the same place in all four files:
+
+```
+bounding box   x 1137 → 1184,  y 575 → 627   (47 × 52 px)
+centre         (1160, 601)
+margins        96 px from the right edge, 93 px from the bottom edge
+```
+
+Three ways to handle it, selected with the `WATERMARK` environment variable:
+
+### `keep` (default)
+
+Leave the footage exactly as generated. The sparkle is small, semi-transparent
+and low in frame, and the hero vignette hides part of it — but it is visible on
+a large display and it is Google's mark, not the studio's.
+
+### `crop` — recommended
+
+```bash
+WATERMARK=crop bash scripts/process.sh
+```
+
+Cuts the frame to `1280 × 564` from the top-left, which puts the watermark
+outside the frame entirely. There is a 10 px safety margin above the watermark's
+bounding box.
+
+- Costs **no image quality** — nothing is interpolated, blurred or invented.
+- Loses the lower 21 % of the frame. In all four clips that strip is floor and
+  foreground, and the ceilings, lighting, cabinetry and feature walls that carry
+  the architecture are untouched.
+- Gives a 2.27:1 cinematic frame, which suits a full-bleed hero. The hero uses
+  `object-fit: cover`, so the aspect change needs no layout work.
+
+### `delogo` — not recommended
+
+```bash
+WATERMARK=delogo bash scripts/process.sh
+```
+
+Keeps the full 16:9 frame and asks FFmpeg to reconstruct the covered pixels from
+their surroundings. Verified against the real footage and it **damages the
+architecture** in three of the four clips:
+
+- **kitchen** — breaks the continuous LED strip and the gold worktop trim into a
+  visible smear.
+- **balcony** — flattens the wicker weave of the daybed.
+- **bedroom** — smudges the bench leg and the planter rim.
+- **living-room** — the only clip where it is close to acceptable, because the
+  sparkle sits over plain herringbone floor.
+
+Use it only if the full 16:9 frame matters more than those four spots.
+
+## Generated output
+
+`scripts/process.sh` writes everything below `public/media/`. Nothing in there is
+hand-edited; delete the folder and re-run the script to rebuild it.
+
+```
+public/media/hero/<clip>.mp4      1280 wide, CRF 26, scroll-seekable
+public/media/hero/<clip>-m.mp4     720 wide, CRF 27, scroll-seekable
+public/media/posters/<clip>.jpg    first frame, 1280 wide
+public/media/portfolio/<clip>.webp still at t=1.5 s, 960 wide
+```
+
+Browser URLs drop the `public/` prefix: `public/media/hero/kitchen.mp4` is
+served at `/media/hero/kitchen.mp4`.
+
+### Frame rate
+
+The masters are 24 fps. A scroll-scrub holds each frame on screen for as long as
+it takes to scroll past it, so at a slow drag 24 fps visibly steps. `FPS=`
+synthesises the in-between frames with ffmpeg `minterpolate`
+(`mi_mode=mci:mc_mode=aobmc:vsbmc=1`), which follows real motion rather than
+cross-fading. On these slow interior dolly shots it is artifact-free — a
+synthesised frame is indistinguishable from a real one.
+
+Measured on `kitchen.mp4` at 1280 wide, CRF 26:
+
+| Frame rate | Frames | Size | Encode time |
+|---|---|---|---|
+| 24 (source) | 240 | 4.9 MB | ~8 s |
+| 48 | 477 | 7.9 MB | ~2 min |
+| 60 | 597 | ~9.5 MB | ~3 min |
+
+Past 60 the returns vanish: files grow linearly, encoding time with them, and no
+browser presents frames faster than the display refreshes. 120 fps video is not
+a practical web target — the smoothness people associate with 120 fps comes from
+the *animation* loop, which already runs at the panel's refresh rate.
+
+Current build: **60 fps desktop, 48 fps mobile.**
+
+### Why the hero files are large
+
+Scroll-scrubbing needs the browser to seek to an arbitrary time instantly. That
+means keyframes almost everywhere, so the hero encodes use:
+
+```
+keyint=2  min-keyint=1  scenecut=0  bframes=0
+```
+
+A keyframe every second frame — at the current 60 fps build, 298 of 596 frames
+— costs roughly 2–3× the file
+size of a normal web encode, which is the trade for scrubbing that does not
+stall or show black frames. `bframes=0` keeps decode order equal to display
+order so reverse scrubbing stays smooth.
+
+Do not "optimise" these settings away. Raising `keyint` makes backwards
+scrolling visibly stutter.

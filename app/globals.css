@@ -1,0 +1,112 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: #1c1b19;
+  color: #f6f2ea;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+canvas {
+  display: block;
+  touch-action: pan-y;
+}
+
+::selection {
+  background: #c9a227;
+  color: #1c1b19;
+}
+
+@keyframes cue {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(32px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* --- photographic walkthrough --- */
+
+.room-layer {
+  --reveal: 0;
+  perspective: 1500px;
+  perspective-origin: 50% 50%;
+  will-change: clip-path, opacity;
+  clip-path: inset(
+    calc(var(--reveal) * 30%) calc(var(--reveal) * 37%) calc(var(--reveal) * 11%)
+      calc(var(--reveal) * 37%) round calc(var(--reveal) * 190px) calc(var(--reveal) * 190px) 0px 0px
+  );
+}
+
+@media (max-width: 768px) {
+  .room-layer {
+    clip-path: inset(
+      calc(var(--reveal) * 26%) calc(var(--reveal) * 24%) calc(var(--reveal) * 10%)
+        calc(var(--reveal) * 24%) round calc(var(--reveal) * 120px) calc(var(--reveal) * 120px) 0px 0px
+    );
+  }
+}
+
+.grain {
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
+
+/* depth frame used by the editorial sections */
+.tilt {
+  transform-style: preserve-3d;
+  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-layer {
+    clip-path: none;
+  }
+  .tilt {
+    transform: none !important;
+    transition: none;
+  }
+}
