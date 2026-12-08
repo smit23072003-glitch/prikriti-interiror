@@ -710,8 +710,10 @@ function createHero() {
       duration: HERO_MOTION.outDuration, ease: "power2.inOut", overwrite: "auto"
     });
 
+    /* No opacity in the "from": the arriving room fades up from wherever it
+       currently is. Forcing it to 0 made any re-entry snap to black first. */
     gsap.fromTo(b.el,
-      { ...arriveFrom, opacity: 0 },
+      { ...arriveFrom },
       { scale: 1, xPercent: 0, opacity: 1,
         duration: HERO_MOTION.inDuration, ease: "power3.out", overwrite: "auto" }
     );
@@ -791,9 +793,18 @@ function createHero() {
       }
     }
 
-    /* which room, and how far into it */
+    /* which room, and how far into it.
+
+       The room only changes once the footage is a little way PAST the
+       boundary, not exactly on it. Park the scroll on a boundary and a
+       finger's wobble would otherwise flip the room back and forth every
+       frame, restarting the crossfade each time - a visible blink. Inside the
+       margin the outgoing room simply holds its first or last frame. */
     const raw = clamp(shownP, 0, 0.999999) * N;
-    const next = clamp(Math.floor(raw), 0, N - 1);
+    const H = 0.02;
+    let next = index;
+    if (raw > index + 1 + H)      next = clamp(Math.floor(raw - H), 0, N - 1);
+    else if (raw < index - H)     next = clamp(Math.floor(raw + H), 0, N - 1);
     const local = clamp(raw - next, 0, 1);
 
     if (next !== index) {
