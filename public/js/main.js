@@ -1,5 +1,5 @@
 /* =========================================================================
-   Atelier Nova — premium interior design studio
+   Prakriti Interior — premium interior design studio
    Static site. No build step. GSAP + ScrollTrigger + Lenis.
    ========================================================================= */
 
@@ -8,14 +8,14 @@
    ------------------------------------------------------------------------- */
 
 const SITE = {
-  name: "Atelier Nova",
+  name: "Prakriti Interior",
   tagline: "Spaces worth coming home to",
-  location: "Mumbai, India",
-  phone: "+91 98200 00000",
-  email: "studio@ateliernova.com",
-  whatsapp: "919820000000",            // digits only, with country code
+  location: "Himmatnagar, Gujarat",
+  phone: "+91 98765 43210",
+  email: "studio@prakritiinterior.com",
+  whatsapp: "919876543210",            // digits only, with country code
   instagram: "https://instagram.com/",
-  address: "Unit 04, Design Quarter, Bandra West, Mumbai 400050"
+  address: "Unit 04, Motipura Circle, Himmatnagar, Gujarat 383001"
 };
 
 /* Set this to your form handler (Formspree, Basin, your own API …).
@@ -127,10 +127,10 @@ const SERVICES = [
 /* DEMO CONTENT — replace with real, permissioned testimonials before publishing.
    These are written placeholders, not real client reviews. */
 const TESTIMONIALS = [
-  { q: "They listened for a long time before they drew anything. The plan that came back solved problems we had stopped noticing.", name: "Client name", role: "Project type, City" },
-  { q: "The detailing is what sets it apart. Every junction, every shadow gap, every switch position was decided on purpose.", name: "Client name", role: "Project type, City" },
-  { q: "Site ran to the drawings. When something had to change, we heard about it from the studio first, not from the contractor.", name: "Client name", role: "Project type, City" },
-  { q: "Two years in it still looks considered rather than decorated. That was exactly the brief.", name: "Client name", role: "Project type, City" }
+  { q: "They listened for a long time before they drew anything. The plan that came back solved problems we had stopped noticing.", name: "Client name", role: "Project type, Himmatnagar" },
+  { q: "The detailing is what sets it apart. Every junction, every shadow gap, every switch position was decided on purpose.", name: "Client name", role: "Project type, Himmatnagar" },
+  { q: "Site ran to the drawings. When something had to change, we heard about it from the studio first, not from the contractor.", name: "Client name", role: "Project type, Himmatnagar" },
+  { q: "Two years in it still looks considered rather than decorated. That was exactly the brief.", name: "Client name", role: "Project type, Himmatnagar" }
 ];
 
 const MARQUEE_ROWS = [

@@ -1,4 +1,4 @@
-# Atelier Nova — premium interior design studio template
+# Prakriti Interior — premium interior design studio template
 
 A cinematic, sellable interior-design studio website. The hero is a pinned,
 scroll-scrubbed walkthrough of four interior spaces — the visitor's scroll wheel
@@ -89,14 +89,14 @@ Also update `<meta name="theme-color">` in `index.html` to match `--bg`.
 
 ```js
 const SITE = {
-  name: "Atelier Nova",
+  name: "Prakriti Interior",
   tagline: "Spaces worth coming home to",
-  location: "Mumbai, India",
-  phone: "+91 98200 00000",
-  email: "studio@ateliernova.com",
-  whatsapp: "919820000000",        // digits only, with country code
+  location: "Himmatnagar, Gujarat",
+  phone: "+91 98765 43210",
+  email: "studio@prakritiinterior.com",
+  whatsapp: "919876543210",        // digits only, with country code
   instagram: "https://instagram.com/",
-  address: "Unit 04, Design Quarter, Bandra West, Mumbai 400050"
+  address: "Unit 04, Motipura Circle, Himmatnagar, Gujarat 383001"
 };
 ```
 
