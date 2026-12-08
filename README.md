@@ -235,8 +235,8 @@ required, but it helps the non-hero videos.
 
 Worth understanding before you change it.
 
-- The hero pins for **four scroll bands**, 1.0 viewport heights each on
-  desktop, 0.8 on screens under 900px. All of the hero's timing lives in the
+- The hero pins for **four scroll bands**, 0.78 viewport heights each on
+  desktop, 0.55 on screens under 900px, where a swipe covers less distance. All of the hero's timing lives in the
   `HERO_MOTION` object at the top of `js/main.js` — band heights, the governor,
   transition durations and the interpolation factor. Raise the band heights for
   finer control at a given scroll speed, lower `lerp` for a lazier glide.
@@ -255,9 +255,9 @@ Worth understanding before you change it.
   visitor flicking or dragging the scrollbar is simply held. Scrolling out of
   the hero only becomes possible once the fourth clip has reached its last
   frame.
-- `maxRate` is the one number to reach for here. `3.6` (the default) means the
-  footage may run at up to about 3½× real time, so a visitor determined to
-  rush crosses the whole hero in about 11½ seconds while still seeing every
+- `maxRate` is the one number to reach for here. `4.8` (the default) means the
+  footage may run at up to nearly 5× real time, so a visitor determined to
+  rush crosses the whole hero in about 8½ seconds while still seeing every
   room from its first frame to its last. Lower it towards `1.0` for a slower,
   more deliberate walkthrough — at `1.0` the hero plays at exactly film speed
   and nothing is ever dropped, at the cost of a 40-second minimum. Raise it
@@ -278,7 +278,7 @@ Worth understanding before you change it.
 - The first video gates the loader. The other three load **sequentially** in the
   background, so four large files never compete for bandwidth.
 - A GSAP ticker interpolates `currentTime` toward the scroll target with a lerp
-  factor of 0.22, and only writes when the gap is over 8 ms and the element is
+  factor of 0.26, and only writes when the gap is over 8 ms and the element is
   not already seeking. That is what makes it feel like film rather than a
   slideshow. The frame delta is clamped, so a tab that was backgrounded for a
   minute cannot come back and advance the footage in one leap. The same clamp

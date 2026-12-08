@@ -45,11 +45,11 @@ const versioned = url => url + (url.includes("?") ? "&" : "?") + "v=" + MEDIA_VE
    is allowed to get before it is held back; that small window is what keeps
    the page feeling scrolled rather than hijacked. */
 const HERO_MOTION = {
-  bandVH: 1.0,         // viewport heights of scroll per room, desktop
-  bandVHMobile: 0.8,   // …and on screens under 900px
-  lerp: 0.22,          // 0–1. lower = smoother and lazier, higher = snappier
-  maxRate: 3.6,        // hard ceiling on playback speed, × real time
-  slack: 0.40,         // seconds of footage the scroll may run ahead
+  bandVH: 0.78,        // viewport heights of scroll per room, desktop
+  bandVHMobile: 0.55,  // …and on screens under 900px, where a swipe is shorter
+  lerp: 0.26,          // 0–1. lower = smoother and lazier, higher = snappier
+  maxRate: 4.8,        // hard ceiling on playback speed, × real time
+  slack: 0.46,         // seconds of footage the scroll may run ahead
   outDuration: 1.25,   // seconds, outgoing room falling back
   inDuration: 1.45,    // seconds, incoming room resolving
   titleStagger: 0.045, // seconds between letters
@@ -546,8 +546,13 @@ function createHero() {
 
     const img = document.createElement("img");
     /* A phone gets the portrait still, so the frame it sees before the video
-       decodes is the frame the video will arrive in. */
+       decodes is the frame the video will arrive in. If that file is missing
+       the landscape one stands in — a room with no video AND no image is the
+       one failure a visitor cannot read past. */
     img.src = (useMobile && p.mobilePoster) || p.poster;
+    img.addEventListener("error", () => {
+      if (!img.src.endsWith(p.poster)) img.src = p.poster;
+    }, { once: true });
     img.alt = p.title + " — " + p.category;
     img.decoding = "async";
     if (i > 0) img.loading = "lazy";
