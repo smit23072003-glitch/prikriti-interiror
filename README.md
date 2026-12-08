@@ -161,7 +161,7 @@ takes `WATERMARK=keep|crop|delogo`.
 The media currently committed was built with:
 
 ```powershell
-WATERMARK=crop FPS=120 FPS_MOBILE=90 bash scripts/process.sh
+WATERMARK=crop FPS=60 FPS_MOBILE=48 bash scripts/process.sh
 ```
 
 `FPS` motion-interpolates the clips above their native 24 fps, which is what
@@ -221,9 +221,9 @@ Worth understanding before you change it.
   visitor flicking or dragging the scrollbar is simply held. Scrolling out of
   the hero only becomes possible once the fourth clip has reached its last
   frame.
-- `maxRate` is the one number to reach for here. `3.2` (the default) means the
-  footage may run at a little over 3× real time, so a visitor determined to
-  rush crosses the whole hero in about 12 seconds while still seeing every
+- `maxRate` is the one number to reach for here. `2.4` (the default) means the
+  footage may run at up to about 2½× real time, so a visitor determined to
+  rush crosses the whole hero in about 16 seconds while still seeing every
   room from its first frame to its last. Lower it towards `1.0` for a slower,
   more deliberate walkthrough — at `1.0` the hero plays at exactly film speed
   and nothing is ever dropped, at the cost of a 40-second minimum. Raise it
@@ -280,6 +280,20 @@ stutter.
   and reveals the site regardless. There is no way to get stuck on it.
 - If the GSAP CDN is unreachable, the page still renders and reads — the hero
   falls back to a static poster.
+- **Nothing animates when nothing is happening.** The custom cursor and the
+  hero's pointer tilt both run self-stopping `requestAnimationFrame` loops —
+  they start on pointer movement and end as soon as they have caught up, so an
+  idle page runs no animation frames at all. The tilt additionally stops
+  whenever the hero is off screen.
+- **No per-frame filters.** Room changes use scale and opacity only, the film
+  grain is one flat static texture rather than a blended, animated,
+  four-viewport layer, and the sticky nav has no `backdrop-filter`. Each of
+  those was a full-frame pass over the largest surface on the page, landing
+  exactly when the scrub was already working hardest. Removing them is most of
+  the difference between a hero that scrubs and one that stutters.
+- `will-change` is set only on the handful of elements that genuinely move.
+  Every one of them is a permanent compositor layer, so the list is a budget,
+  not a hint.
 - Breakpoints: 1100px, 900px, 639px, 520px.
 
 ---

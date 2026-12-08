@@ -37,7 +37,7 @@ const HERO_MOTION = {
   bandVH: 1.5,         // viewport heights of scroll per room, desktop
   bandVHMobile: 1.15,  // …and on screens under 900px
   lerp: 0.17,          // 0–1. lower = smoother and lazier, higher = snappier
-  maxRate: 3.2,        // hard ceiling on playback speed, × real time
+  maxRate: 2.4,        // hard ceiling on playback speed, × real time
   slack: 0.34,         // seconds of footage the scroll may run ahead
   outDuration: 1.25,   // seconds, outgoing room falling back
   inDuration: 1.45,    // seconds, incoming room resolving
@@ -545,7 +545,7 @@ function createHero() {
   /* initial visual state so there is never a flash */
   if (window.gsap) {
     layers.forEach((l, i) => {
-      gsap.set(l.el, { opacity: i === 0 ? 1 : 0, scale: i === 0 ? 1 : 1.12, filter: i === 0 ? "blur(0px)" : "blur(12px)" });
+      gsap.set(l.el, { opacity: i === 0 ? 1 : 0, scale: i === 0 ? 1 : 1.12 });
     });
   }
 
@@ -654,10 +654,13 @@ function createHero() {
     // Scrolling forward, the room you leave falls away from you and the new one
     // arrives from beyond it. Scrolling back, that reverses exactly: the room
     // you leave pushes past the camera and the previous one rises back up.
-    const leaveTo   = back ? { scale: 1.14, filter: "blur(13px)" }
-                           : { scale: 0.86, filter: "blur(14px)" };
-    const arriveFrom = back ? { scale: 0.88, filter: "blur(13px)", xPercent: -1.6 }
-                            : { scale: 1.12, filter: "blur(12px)", xPercent: 1.6 };
+    /* Scale and opacity only. Both are handled by the compositor without
+       touching a pixel, so a room change costs the same whether the footage
+       is 720p or 4K. A blur here looked marginally richer and cost more than
+       everything else on the page put together. */
+    const leaveTo    = back ? { scale: 1.16 } : { scale: 0.84 };
+    const arriveFrom = back ? { scale: 0.86, xPercent: -2.2 }
+                            : { scale: 1.14, xPercent: 2.2 };
 
     gsap.to(a.el, {
       ...leaveTo, opacity: 0,
@@ -666,7 +669,7 @@ function createHero() {
 
     gsap.fromTo(b.el,
       { ...arriveFrom, opacity: 0 },
-      { scale: 1, filter: "blur(0px)", xPercent: 0, opacity: 1,
+      { scale: 1, xPercent: 0, opacity: 1,
         duration: HERO_MOTION.inDuration, ease: "power3.out", overwrite: "auto" }
     );
   }
@@ -793,23 +796,40 @@ function createHero() {
     });
   });
 
-  /* ---- frame reacts to the cursor (never the footage) ---- */
+  /* ---- frame reacts to the cursor (never the footage) ----
+
+     This tilt is applied to the element that holds all four videos, so the
+     loop that drives it has to stop the moment it has nothing to say. It runs
+     only while the pointer is still catching up and only while the hero is on
+     screen; the rest of the time there is no rAF at all. */
   let frameRaf = 0;
+  let heroOnScreen = true;
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+
+  const frameLoop = () => {
+    frameRaf = 0;
+    pointer.x += (pointer.tx - pointer.x) * .06;
+    pointer.y += (pointer.ty - pointer.y) * .06;
+    frame.style.transform =
+      `perspective(1400px) rotateY(${(pointer.x * 1.6).toFixed(3)}deg) rotateX(${(pointer.y * -1.2).toFixed(3)}deg)`;
+
+    const settled = Math.abs(pointer.tx - pointer.x) < 0.0008 &&
+                    Math.abs(pointer.ty - pointer.y) < 0.0008;
+    if (!settled && heroOnScreen) frameRaf = requestAnimationFrame(frameLoop);
+  };
+
   const onMove = e => {
     pointer.tx = (e.clientX / window.innerWidth - .5) * 2;
     pointer.ty = (e.clientY / window.innerHeight - .5) * 2;
+    if (!frameRaf && heroOnScreen) frameRaf = requestAnimationFrame(frameLoop);
   };
-  const frameLoop = () => {
-    pointer.x += (pointer.tx - pointer.x) * .03;
-    pointer.y += (pointer.ty - pointer.y) * .03;
-    frame.style.transform =
-      `perspective(1400px) rotateY(${pointer.x * 1.6}deg) rotateX(${pointer.y * -1.2}deg)`;
-    frameRaf = requestAnimationFrame(frameLoop);
-  };
+
+  const heroIO = new IntersectionObserver(([e]) => { heroOnScreen = e.isIntersecting; },
+                                          { rootMargin: "10% 0px" });
+  heroIO.observe(stage);
+
   if (!reduced && !isTouch) {
     window.addEventListener("pointermove", onMove, { passive: true });
-    frameRaf = requestAnimationFrame(frameLoop);
   }
 
   paintRoom(0);
@@ -820,6 +840,7 @@ function createHero() {
       st.kill();
       gsap.ticker.remove(tick);
       window.removeEventListener("pointermove", onMove);
+      heroIO.disconnect();
       cancelAnimationFrame(frameRaf);
       layers.forEach(l => { try { l.video.pause(); l.video.removeAttribute("src"); l.video.load(); } catch (_) {} });
       objectURLs.forEach(u => URL.revokeObjectURL(u));
@@ -1180,13 +1201,22 @@ function initCursor() {
   const p = { x: innerWidth / 2, y: innerHeight / 2, rx: innerWidth / 2, ry: innerHeight / 2 };
   let raf = 0;
 
-  const move = e => { p.x = e.clientX; p.y = e.clientY; };
+  /* Self-stopping: the ring chases the pointer, and once it has arrived the
+     loop ends. A cursor that idles with a live requestAnimationFrame costs a
+     frame of work for every frame of the page's life, for nothing. */
   const loop = () => {
+    raf = 0;
     p.rx += (p.x - p.rx) * .16;
     p.ry += (p.y - p.ry) * .16;
     dot.style.transform = `translate(${p.x}px,${p.y}px) translate(-50%,-50%)`;
     ring.style.transform = `translate(${p.rx}px,${p.ry}px) translate(-50%,-50%)`;
-    raf = requestAnimationFrame(loop);
+    if (Math.abs(p.x - p.rx) > .1 || Math.abs(p.y - p.ry) > .1) {
+      raf = requestAnimationFrame(loop);
+    }
+  };
+  const move = e => {
+    p.x = e.clientX; p.y = e.clientY;
+    if (!raf) raf = requestAnimationFrame(loop);
   };
   window.addEventListener("pointermove", move, { passive: true });
   raf = requestAnimationFrame(loop);

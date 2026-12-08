@@ -98,20 +98,47 @@ synthesises the in-between frames with ffmpeg `minterpolate`
 cross-fading. On these slow interior dolly shots it is artifact-free — a
 synthesised frame is indistinguishable from a real one.
 
-Measured on `kitchen.mp4` at 1280 wide, CRF 26:
+Measured on this footage at 1280 wide, CRF 26, cropped to 1280×564:
 
-| Frame rate | Frames | Size | Encode time |
+| Frame rate | Frames | Size (balcony) | Encode time |
 |---|---|---|---|
-| 24 (source) | 240 | 4.9 MB | ~8 s |
-| 48 | 477 | 7.9 MB | ~2 min |
-| 60 | 597 | ~9.5 MB | ~3 min |
+| 24 (source) | 240 | ~4.5 MB | ~8 s |
+| 48 | 477 | ~5.0 MB | ~2 min |
+| **60** | **596** | **6.0 MB** | **~3 min** |
+| 120 | 1191 | 18.9 MB | ~9 min |
 
-Past 60 the returns vanish: files grow linearly, encoding time with them, and no
-browser presents frames faster than the display refreshes. 120 fps video is not
-a practical web target — the smoothness people associate with 120 fps comes from
-the *animation* loop, which already runs at the panel's refresh rate.
+**Current build: 60 fps desktop, 48 fps mobile.**
 
-Current build: **60 fps desktop, 48 fps mobile.**
+### Why not 120 fps
+
+120 fps was built and measured, and it is slower on screen, not smoother. Two
+reasons, and they compound:
+
+1. **The file triples.** Because scrubbing needs a keyframe on nearly every
+   frame (see below), doubling the frame rate more than triples the bytes —
+   6.0 MB becomes 18.9 MB for one clip, 24 MB becomes 76 MB for the hero. Every
+   one of those bytes is decoded in the browser, and a scrub decodes
+   constantly.
+2. **Nothing can show them.** A seek has to decode a frame and present it at
+   the display's refresh. On a 60 Hz panel the browser presents 60 frames a
+   second no matter what the file contains; the other 60 are decoded and
+   thrown away. On a 120 Hz panel they would only all be used if the footage
+   ran at exactly 1× real time, which a scrub almost never does.
+
+So the extra frames cost decode work on every single seek and buy nothing
+visible. The smoothness people associate with 120 fps comes from the
+*animation* loop, not the video, and that already runs uncapped at the panel's
+refresh rate (`gsap.ticker.fps(-1)`).
+
+If you want it anyway, nothing is stopping you — it is one environment
+variable, and the player needs no changes:
+
+```powershell
+WATERMARK=crop FPS=120 FPS_MOBILE=90 bash scripts/process.sh
+```
+
+Budget about 75 MB of hero media and roughly 40 minutes of encoding, and test
+it on the slowest machine you expect a client to open it on.
 
 ### Why the hero files are large
 
