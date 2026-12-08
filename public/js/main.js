@@ -30,7 +30,7 @@ const FORM_ENDPOINT = null;
    who loaded a previous build keeps that build, broken or not, for a year.
    Changing this string changes the URL, so everyone picks up the new cut
    at once and the long cache stays safe to keep. */
-const MEDIA_VERSION = "90d-60m-portrait";
+const MEDIA_VERSION = "60fps-portrait-lean";
 const versioned = url => url + (url.includes("?") ? "&" : "?") + "v=" + MEDIA_VERSION;
 
 /* How the hero moves. Raise the band heights to make the walkthrough slower

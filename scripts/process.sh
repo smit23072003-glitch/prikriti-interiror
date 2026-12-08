@@ -38,10 +38,15 @@ CLIPS="${CLIPS:-balcony kitchen bedroom living-room}"
 # Stills always rebuild; they take under a second each.
 TARGETS="${TARGETS:-desktop mobile}"
 
-DESKTOP_WIDTH=1280
-MOBILE_WIDTH=720
-DESKTOP_CRF=26
-MOBILE_CRF=27
+DESKTOP_WIDTH="${DESKTOP_WIDTH:-1280}"
+MOBILE_WIDTH="${MOBILE_WIDTH:-720}"
+
+# x264 quality. Lower is better and bigger; every +3 is roughly half the file.
+# These are deliberately higher than you would pick for a still, because the
+# hero is in constant motion and nobody pauses on a frame - and because every
+# byte here is downloaded before the walkthrough works.
+DESKTOP_CRF="${DESKTOP_CRF:-29}"
+MOBILE_CRF="${MOBILE_CRF:-32}"
 
 # Scroll-scrubbing needs a keyframe almost every frame so the browser can seek
 # anywhere instantly. bframes=0 keeps decode order equal to display order.

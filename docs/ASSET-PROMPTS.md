@@ -126,14 +126,42 @@ synthesised frame is indistinguishable from a real one.
 
 Measured on this footage at 1280 wide, CRF 26, cropped to 1280×564:
 
-| Frame rate | Frames | Size (balcony) | Encode time |
+| Frame rate | Frames | Size (balcony, CRF 26) | Encode time |
 |---|---|---|---|
 | 24 (source) | 240 | ~4.5 MB | ~8 s |
 | 48 | 477 | ~5.0 MB | ~2 min |
 | **60** | **596** | **6.0 MB** | **~3 min** |
+| 90 | 893 | 14.6 MB | ~6 min |
 | 120 | 1191 | 18.9 MB | ~9 min |
 
-**Current build: 90 fps desktop, 60 fps mobile.**
+90 fps was built and shipped briefly. It is not worth it for the same reason
+120 is not: the hero's governor lets the footage run at up to 3.6x real time,
+which already asks for more frames per second than any panel can present, so
+the extra ones are decoded and discarded. 60 fps is the point where the file
+stops growing faster than the smoothness does.
+
+**Current build: 60 fps, desktop CRF 29, mobile CRF 32.**
+
+### Why these settings and not better ones
+
+Every byte here is downloaded before the walkthrough works, so the hero is one
+of the rare places where file size is a design constraint rather than a
+housekeeping concern. Measured on `kitchen`:
+
+| Build | Desktop | Mobile (portrait) |
+|---|---|---|
+| 90 fps, CRF 26 / 27 | 12.0 MB | 8.5 MB |
+| **60 fps, CRF 29 / 32** | **6.5 MB** | **5.1 MB** |
+
+That is a 45% cut for no visible loss. Both numbers were checked against real
+frames, not assumed: at CRF 29 and 1280 wide the wall gradients that this
+footage is full of stay clean, with no banding and no softening of the
+cabinetry or the chandelier. Video in constant motion tolerates a far higher
+CRF than a still would, and nobody pauses on a frame of a scroll-scrub.
+
+`DESKTOP_CRF`, `MOBILE_CRF`, `DESKTOP_WIDTH` and `MOBILE_WIDTH` are all
+environment variables, so trying a different trade costs one command. Every
++3 on a CRF is roughly half the file.
 
 ### Why not 120 fps
 

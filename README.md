@@ -190,8 +190,13 @@ takes `WATERMARK=keep|crop|delogo`.
 The media currently committed was built with:
 
 ```powershell
-WATERMARK=crop FPS=90 FPS_MOBILE=60 bash scripts/process.sh
+WATERMARK=crop FPS=60 FPS_MOBILE=60 bash scripts/process.sh
 ```
+
+Quality is tunable without touching the script — `DESKTOP_CRF` (29),
+`MOBILE_CRF` (32), `DESKTOP_WIDTH` (1280) and `MOBILE_WIDTH` (720). Lower CRF
+is better and bigger; every +3 is roughly half the file. See
+`docs/ASSET-PROMPTS.md` for what was measured before these were chosen.
 
 `FPS` motion-interpolates the clips above their native 24 fps, which is what
 makes a slow scrub glide instead of step. It costs file size and encoding time
