@@ -158,16 +158,30 @@ It POSTs JSON and treats any non-2xx response as a failure.
 1. Drop your new clips into `public/video/`, named `balcony.mp4`,
    `kitchen.mp4`, `bedroom.mp4`, `living-room.mp4`. The originals are never
    modified by anything in this repo.
+
+   Phones are served separate **portrait** footage, from `mobile-living.mp4`,
+   `mobile-kitchen.mp4`, `mobile-bed.mp4` and `mobile-balcony.mp4` in the same
+   folder. Those names are mapped to the clip ids in `mobile_master()` inside
+   the script. If one is missing the script falls back to scaling the
+   landscape master, so they are optional — but a phone looks far better with
+   footage framed for a phone.
 2. Regenerate the optimised media:
 
 ```powershell
 bash scripts/process.sh
 ```
 
-Needs FFmpeg (with libx264 and libwebp) on PATH. To rebuild one clip only:
+Needs FFmpeg (with libx264 and libwebp) on PATH. Encoding is the slow part,
+so you can narrow it down. One clip only:
 
 ```powershell
 CLIPS=kitchen bash scripts/process.sh
+```
+
+One side only, when the other has not changed:
+
+```powershell
+TARGETS=mobile bash scripts/process.sh
 ```
 
 If the new footage carries a watermark, see `docs/ASSET-PROMPTS.md` — the script
@@ -176,7 +190,7 @@ takes `WATERMARK=keep|crop|delogo`.
 The media currently committed was built with:
 
 ```powershell
-WATERMARK=crop FPS=60 FPS_MOBILE=48 bash scripts/process.sh
+WATERMARK=crop FPS=90 FPS_MOBILE=60 bash scripts/process.sh
 ```
 
 `FPS` motion-interpolates the clips above their native 24 fps, which is what

@@ -804,6 +804,11 @@ h2 em{font-style:italic;color:var(--gold)}
 /* ----- phones ----- */
 @media (max-width:900px){
   .hero__frame{inset:10px}
+  /* Phones are served footage shot for a phone, so it is composed for the
+     whole frame - no need to bias towards the upper third the way the
+     landscape cut does. */
+  .hero__layer video,
+  .hero__layer img{object-position:center center}
   .hero__vignette{
     background:
       radial-gradient(130% 95% at 50% 42%,transparent 58%,rgba(27,25,21,.30) 100%),

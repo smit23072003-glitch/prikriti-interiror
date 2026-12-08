@@ -16,6 +16,23 @@ and never writes back to that folder.
 All four are H.264 / yuv420p video with a 48 kHz stereo AAC track. The audio is
 dropped during processing — the site never plays sound.
 
+### Portrait masters
+
+Four more clips cover the phone layout. They are separate generations framed
+for a tall screen, not crops of the landscape cut:
+
+| File | Space | Resolution | Aspect | Duration | FPS |
+|------|-------|-----------|--------|----------|-----|
+| `mobile-living.mp4` | Living room | 720 × 1280 | 9:16 | 10.0 s | 24 |
+| `mobile-kitchen.mp4` | Kitchen & dining | 720 × 1280 | 9:16 | 10.0 s | 24 |
+| `mobile-bed.mp4` | Bedroom | 720 × 1280 | 9:16 | 10.0 s | 24 |
+| `mobile-balcony.mp4` | Outdoor terrace | 720 × 1280 | 9:16 | 10.0 s | 24 |
+
+The names do not match the clip ids — `mobile-bed` is `bedroom`, `mobile-living`
+is `living-room` — so `scripts/process.sh` maps them in `mobile_master()`. Drop
+a correctly named file in and the mobile encode is built from it; leave it out
+and the script falls back to scaling the landscape master, as it used to.
+
 Because the masters are already 1280 wide, the desktop hero encode is a
 re-encode at native resolution, not an upscale. Nothing is ever scaled up.
 
@@ -25,10 +42,18 @@ Every clip carries Google's four-point sparkle watermark. It is **static for the
 entire duration** and sits in the same place in all four files:
 
 ```
-bounding box   x 1137 → 1184,  y 575 → 627   (47 × 52 px)
-centre         (1160, 601)
-margins        96 px from the right edge, 93 px from the bottom edge
+landscape (1280 × 720)
+  bounding box   x 1137 → 1184,  y 575 → 627    (47 × 52 px)
+  margins        96 px from the right, 93 px from the bottom
+
+portrait (720 × 1280)
+  bounding box   x 577 → 632,   y 1137 → 1188   (56 × 52 px)
+  margins        88 px from the right, 92 px from the bottom
 ```
+
+Veo places the mark with fixed margins from the bottom-right corner, so it
+simply moves down in a taller frame. Both boxes were measured off real frames,
+not derived from each other.
 
 Three ways to handle it, selected with the `WATERMARK` environment variable:
 
@@ -44,9 +69,9 @@ a large display and it is Google's mark, not the studio's.
 WATERMARK=crop bash scripts/process.sh
 ```
 
-Cuts the frame to `1280 × 564` from the top-left, which puts the watermark
-outside the frame entirely. There is a 10 px safety margin above the watermark's
-bounding box.
+Cuts the frame to `1280 × 564` from the top-left — or `720 × 1124` for a
+portrait master — which puts the watermark outside the frame entirely. There is
+roughly a 10 px safety margin above the watermark's bounding box in both.
 
 - Costs **no image quality** — nothing is interpolated, blurred or invented.
 - Loses the lower 21 % of the frame. In all four clips that strip is floor and
@@ -80,10 +105,11 @@ Use it only if the full 16:9 frame matters more than those four spots.
 hand-edited; delete the folder and re-run the script to rebuild it.
 
 ```
-public/media/hero/<clip>.mp4      1280 wide, CRF 26, scroll-seekable
-public/media/hero/<clip>-m.mp4     720 wide, CRF 27, scroll-seekable
-public/media/posters/<clip>.jpg    first frame, 1280 wide
-public/media/portfolio/<clip>.webp still at t=1.5 s, 960 wide
+public/media/hero/<clip>.mp4       1280 x 564 landscape, CRF 26, seekable
+public/media/hero/<clip>-m.mp4      720 x 1124 portrait,  CRF 27, seekable
+public/media/posters/<clip>.jpg     first frame, landscape
+public/media/posters/<clip>-m.jpg   first frame, portrait
+public/media/portfolio/<clip>.webp  still at t=1.5 s, 960 wide
 ```
 
 Browser URLs drop the `public/` prefix: `public/media/hero/kitchen.mp4` is
@@ -107,7 +133,7 @@ Measured on this footage at 1280 wide, CRF 26, cropped to 1280×564:
 | **60** | **596** | **6.0 MB** | **~3 min** |
 | 120 | 1191 | 18.9 MB | ~9 min |
 
-**Current build: 60 fps desktop, 48 fps mobile.**
+**Current build: 90 fps desktop, 60 fps mobile.**
 
 ### Why not 120 fps
 

@@ -30,7 +30,7 @@ const FORM_ENDPOINT = null;
    who loaded a previous build keeps that build, broken or not, for a year.
    Changing this string changes the URL, so everyone picks up the new cut
    at once and the long cache stays safe to keep. */
-const MEDIA_VERSION = "90fps-1";
+const MEDIA_VERSION = "90d-60m-portrait";
 const versioned = url => url + (url.includes("?") ? "&" : "?") + "v=" + MEDIA_VERSION;
 
 /* How the hero moves. Raise the band heights to make the walkthrough slower
@@ -66,6 +66,7 @@ const PROJECTS = [
     video: "media/hero/living-room.mp4",
     mobileVideo: "media/hero/living-room-m.mp4",
     poster: "media/posters/living-room.jpg",
+    mobilePoster: "media/posters/living-room-m.jpg",
     thumb: "media/portfolio/living-room.webp",
     accent: "#A87954"
   },
@@ -78,6 +79,7 @@ const PROJECTS = [
     video: "media/hero/kitchen.mp4",
     mobileVideo: "media/hero/kitchen-m.mp4",
     poster: "media/posters/kitchen.jpg",
+    mobilePoster: "media/posters/kitchen-m.jpg",
     thumb: "media/portfolio/kitchen.webp",
     accent: "#C9AA78"
   },
@@ -90,6 +92,7 @@ const PROJECTS = [
     video: "media/hero/bedroom.mp4",
     mobileVideo: "media/hero/bedroom-m.mp4",
     poster: "media/posters/bedroom.jpg",
+    mobilePoster: "media/posters/bedroom-m.jpg",
     thumb: "media/portfolio/bedroom.webp",
     accent: "#D8C6A8"
   },
@@ -102,6 +105,7 @@ const PROJECTS = [
     video: "media/hero/balcony.mp4",
     mobileVideo: "media/hero/balcony-m.mp4",
     poster: "media/posters/balcony.jpg",
+    mobilePoster: "media/posters/balcony-m.jpg",
     thumb: "media/portfolio/balcony.webp",
     accent: "#697B61"
   }
@@ -541,7 +545,9 @@ function createHero() {
     layer.style.zIndex = String(10 + i);
 
     const img = document.createElement("img");
-    img.src = p.poster;
+    /* A phone gets the portrait still, so the frame it sees before the video
+       decodes is the frame the video will arrive in. */
+    img.src = (useMobile && p.mobilePoster) || p.poster;
     img.alt = p.title + " — " + p.category;
     img.decoding = "async";
     if (i > 0) img.loading = "lazy";

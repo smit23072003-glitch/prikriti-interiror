@@ -31,6 +31,13 @@ PORTFOLIO_DIR="$ROOT/public/media/portfolio"
 
 CLIPS="${CLIPS:-balcony kitchen bedroom living-room}"
 
+# Which outputs to build. Encoding is the slow part of this script, so when
+# only one side has changed there is no reason to redo the other:
+#   TARGETS=mobile bash scripts/process.sh    # just the phone cut
+#   TARGETS=desktop bash scripts/process.sh   # just the desktop cut
+# Stills always rebuild; they take under a second each.
+TARGETS="${TARGETS:-desktop mobile}"
+
 DESKTOP_WIDTH=1280
 MOBILE_WIDTH=720
 DESKTOP_CRF=26
@@ -82,12 +89,39 @@ WM_W=47
 WM_H=52
 WM_SAFE_TOP=564       # everything below this line can go without touching the box
 
+# The same watermark in the 720x1280 PORTRAIT masters (public/video/mobile-*).
+# Veo places it with fixed pixel margins from the bottom-right corner, so in a
+# taller frame it simply moves down. Measured, not assumed.
+WM_P_X=577
+WM_P_Y=1137
+WM_P_W=56
+WM_P_H=52
+WM_P_SAFE_TOP=1124    # loses the lower 12% of the frame
+
+# Portrait masters are optional. Where one exists the mobile encode is built
+# from it, so a phone gets footage framed for a phone instead of a letterboxed
+# crop of the landscape cut. The names differ from the clip ids, so map them.
+mobile_master() {
+  case "$1" in
+    living-room) printf '%s/mobile-living.mp4'  "$SRC_DIR" ;;
+    bedroom)     printf '%s/mobile-bed.mp4'     "$SRC_DIR" ;;
+    kitchen)     printf '%s/mobile-kitchen.mp4' "$SRC_DIR" ;;
+    balcony)     printf '%s/mobile-balcony.mp4' "$SRC_DIR" ;;
+    *)           printf '%s/mobile-%s.mp4'      "$SRC_DIR" "$1" ;;
+  esac
+}
+
 # ---------------------------------------------------------------------- helpers
 
 say()  { printf '\033[2m%s\033[0m\n' "$*"; }
 ok()   { printf '  \033[32m✓\033[0m %s\n' "$*"; }
 warn() { printf '  \033[33m!\033[0m %s\n' "$*"; }
 die()  { printf '\033[31mERROR:\033[0m %s\n' "$*" >&2; exit 1; }
+
+# wants <target> — is this output in TARGETS?
+wants() {
+  case " $TARGETS " in *" $1 "*) return 0 ;; *) return 1 ;; esac
+}
 
 human() {
   local bytes=$1
@@ -100,6 +134,16 @@ source_filter() {
     keep)   printf '' ;;
     crop)   printf 'crop=1280:%d:0:0,' "$WM_SAFE_TOP" ;;
     delogo) printf 'delogo=x=%d:y=%d:w=%d:h=%d,' "$WM_X" "$WM_Y" "$WM_W" "$WM_H" ;;
+    *)      die "WATERMARK must be keep, crop or delogo (got '$WATERMARK')" ;;
+  esac
+}
+
+# The same three choices, in portrait coordinates.
+source_filter_portrait() {
+  case "$WATERMARK" in
+    keep)   printf '' ;;
+    crop)   printf 'crop=720:%d:0:0,' "$WM_P_SAFE_TOP" ;;
+    delogo) printf 'delogo=x=%d:y=%d:w=%d:h=%d,' "$WM_P_X" "$WM_P_Y" "$WM_P_W" "$WM_P_H" ;;
     *)      die "WATERMARK must be keep, crop or delogo (got '$WATERMARK')" ;;
   esac
 }
@@ -121,9 +165,11 @@ say "output     public/media/"
 say "watermark  $WATERMARK"
 say "frame rate $([ "$FPS" = 0 ] && echo "source" || echo "${FPS} fps interpolated (mobile ${FPS_MOBILE})")"
 say "clips      $CLIPS"
+say "targets    $TARGETS"
 echo
 
 FILTER_PREFIX="$(source_filter)"
+FILTER_PREFIX_P="$(source_filter_portrait)"
 
 # -------------------------------------------------------------------- encoders
 
@@ -132,12 +178,12 @@ FILTER_PREFIX="$(source_filter)"
 # Preserves aspect ratio: only the width is given, the height is derived and
 # rounded to the nearest even number (-2), so nothing is stretched or squashed.
 encode_hero() {
-  local src=$1 dest=$2 width=$3 crf=$4 fps=${5:-0}
+  local src=$1 dest=$2 width=$3 crf=$4 fps=${5:-0} prefix=${6-$FILTER_PREFIX}
   local interp=""
   [ "$fps" != "0" ] && interp="minterpolate=fps=${fps}:${MINTERP},"
   ffmpeg -nostdin -v error -y -i "$src" \
     -an \
-    -vf "${FILTER_PREFIX}${interp}scale=${width}:-2:flags=lanczos" \
+    -vf "${prefix}${interp}scale=${width}:-2:flags=lanczos" \
     -c:v libx264 -preset slow -crf "$crf" \
     -pix_fmt yuv420p \
     -x264-params "$X264_SCRUB" \
@@ -147,9 +193,9 @@ encode_hero() {
 
 # extract_poster <src> <dest>  — first decoded frame, full source resolution
 extract_poster() {
-  local src=$1 dest=$2
+  local src=$1 dest=$2 width=${3:-$DESKTOP_WIDTH} prefix=${4-$FILTER_PREFIX}
   ffmpeg -nostdin -v error -y -i "$src" \
-    -vf "${FILTER_PREFIX}scale=${DESKTOP_WIDTH}:-2:flags=lanczos" \
+    -vf "${prefix}scale=${width}:-2:flags=lanczos" \
     -frames:v 1 -q:v "$POSTER_QUALITY" \
     "$dest"
 }
@@ -169,13 +215,32 @@ for clip in $CLIPS; do
   src="$SRC_DIR/$clip.mp4"
   printf '\033[1m%s\033[0m\n' "$clip"
 
-  encode_hero  "$src" "$HERO_DIR/$clip.mp4"   "$DESKTOP_WIDTH" "$DESKTOP_CRF" "$FPS"
-  ok "media/hero/$clip.mp4      $(human "$(stat -c%s "$HERO_DIR/$clip.mp4")")"
-
-  encode_hero  "$src" "$HERO_DIR/$clip-m.mp4" "$MOBILE_WIDTH"  "$MOBILE_CRF" "$FPS_MOBILE"
-  ok "media/hero/$clip-m.mp4    $(human "$(stat -c%s "$HERO_DIR/$clip-m.mp4")")"
+  if wants desktop; then
+    encode_hero  "$src" "$HERO_DIR/$clip.mp4"   "$DESKTOP_WIDTH" "$DESKTOP_CRF" "$FPS"
+    ok "media/hero/$clip.mp4      $(human "$(stat -c%s "$HERO_DIR/$clip.mp4")")"
+  fi
 
   extract_poster "$src" "$POSTER_DIR/$clip.jpg"
+
+  msrc="$(mobile_master "$clip")"
+  if ! wants mobile; then
+    :
+  elif [ -f "$msrc" ]; then
+    # portrait master: native width already, so scaling is a no-op and the
+    # only thing that changes is which watermark box gets cropped away
+    encode_hero  "$msrc" "$HERO_DIR/$clip-m.mp4" "$MOBILE_WIDTH" "$MOBILE_CRF" \
+                 "$FPS_MOBILE" "$FILTER_PREFIX_P"
+    ok "media/hero/$clip-m.mp4    $(human "$(stat -c%s "$HERO_DIR/$clip-m.mp4")")  portrait"
+
+    extract_poster "$msrc" "$POSTER_DIR/$clip-m.jpg" "$MOBILE_WIDTH" "$FILTER_PREFIX_P"
+    ok "media/posters/$clip-m.jpg $(human "$(stat -c%s "$POSTER_DIR/$clip-m.jpg")")  portrait"
+  else
+    encode_hero  "$src" "$HERO_DIR/$clip-m.mp4" "$MOBILE_WIDTH" "$MOBILE_CRF" "$FPS_MOBILE"
+    ok "media/hero/$clip-m.mp4    $(human "$(stat -c%s "$HERO_DIR/$clip-m.mp4")")"
+
+    cp -f "$POSTER_DIR/$clip.jpg" "$POSTER_DIR/$clip-m.jpg" 2>/dev/null || true
+  fi
+
   ok "media/posters/$clip.jpg   $(human "$(stat -c%s "$POSTER_DIR/$clip.jpg")")"
 
   extract_thumb  "$src" "$PORTFOLIO_DIR/$clip.webp"
@@ -190,7 +255,8 @@ say "verifying outputs"
 fail=0
 for clip in $CLIPS; do
   for f in "$HERO_DIR/$clip.mp4" "$HERO_DIR/$clip-m.mp4" \
-           "$POSTER_DIR/$clip.jpg" "$PORTFOLIO_DIR/$clip.webp"; do
+           "$POSTER_DIR/$clip.jpg" "$POSTER_DIR/$clip-m.jpg" \
+           "$PORTFOLIO_DIR/$clip.webp"; do
     if [ ! -s "$f" ]; then
       warn "missing or empty: ${f#"$ROOT/"}"
       fail=1
