@@ -45,13 +45,13 @@ const versioned = url => url + (url.includes("?") ? "&" : "?") + "v=" + MEDIA_VE
    is allowed to get before it is held back; that small window is what keeps
    the page feeling scrolled rather than hijacked. */
 const HERO_MOTION = {
-  bandVH: 0.78,        // viewport heights of scroll per room, desktop
-  bandVHMobile: 0.55,  // …and on screens under 900px, where a swipe is shorter
-  lerp: 0.26,          // 0–1. lower = smoother and lazier, higher = snappier
-  maxRate: 4.8,        // hard ceiling on playback speed, × real time
-  slack: 0.46,         // seconds of footage the scroll may run ahead
-  outDuration: 1.25,   // seconds, outgoing room falling back
-  inDuration: 1.45,    // seconds, incoming room resolving
+  bandVH: 0.55,        // viewport heights of scroll per room, desktop
+  bandVHMobile: 0.38,  // …and on screens under 900px, where a swipe is shorter
+  lerp: 0.32,          // 0–1. lower = smoother and lazier, higher = snappier
+  maxRate: 7.0,        // hard ceiling on playback speed, × real time
+  slack: 0.55,         // seconds of footage the scroll may run ahead
+  outDuration: 0.80,   // seconds, outgoing room falling back
+  inDuration: 0.95,    // seconds, incoming room resolving
   titleStagger: 0.045, // seconds between letters
   accentDuration: 1.1  // seconds for the accent colour to cross-fade
 };
