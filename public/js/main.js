@@ -157,6 +157,12 @@ if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
 let lenis = null;
 let heroCtl = null;
+
+/* Set by the hero. Any deliberate jump — a nav link, a menu item, a room
+   tick, the scroll cue — calls this first, because the hero's scroll
+   governor would otherwise drag the visitor straight back. Without it every
+   link on the page is dead for as long as the hero is pinned. */
+let heroRelease = () => {};
 const teardown = [];
 
 /* -------------------------------------------------------------------------
@@ -431,7 +437,9 @@ function initLenis() {
 /* Named goTo, not scrollTo: a top-level `function scrollTo` in a classic
    script would overwrite window.scrollTo for the whole page. */
 function goTo(target, opts = {}) {
-  if (lenis) { lenis.scrollTo(target, { duration: 1.2, ...opts }); return; }
+  const duration = opts.duration ?? 1.2;
+  heroRelease((duration + .35) * 1000);
+  if (lenis) { lenis.scrollTo(target, { duration, ...opts }); return; }
   if (typeof target === "number") { window.scrollTo(0, target); return; }
   const el = typeof target === "string" ? $(target) : target;
   if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY);
@@ -689,7 +697,16 @@ function createHero() {
 
   let targetP = 0;       // where the scroll says we are
   let shownP  = 0;       // where the footage is. Never jumps, never races.
-  let jumping = false;   // true only while the room navigation is teleporting
+  let jumping = false;   // true only while a deliberate jump is in flight
+  let jumpTimer = 0;
+
+  /* Stand the governor down for `ms`, so a link can actually go where it
+     says it goes. While this is up the footage simply tracks the scroll. */
+  heroRelease = (ms = 1600) => {
+    jumping = true;
+    clearTimeout(jumpTimer);
+    jumpTimer = setTimeout(() => { jumping = false; }, ms);
+  };
 
   const st = ScrollTrigger.create({
     trigger: "#hero",
@@ -789,10 +806,8 @@ function createHero() {
       const i = Number(b.dataset.go);
       const span = st.end - st.start;
       const p = (i + 0.42) / PROJECTS.length;
-      jumping = true;
       targetP = shownP = p;
       goTo(st.start + span * p, { duration: .9 });
-      setTimeout(() => { jumping = false; }, 1100);
     });
   });
 
@@ -840,6 +855,8 @@ function createHero() {
       st.kill();
       gsap.ticker.remove(tick);
       window.removeEventListener("pointermove", onMove);
+      clearTimeout(jumpTimer);
+      heroRelease = () => {};
       heroIO.disconnect();
       cancelAnimationFrame(frameRaf);
       layers.forEach(l => { try { l.video.pause(); l.video.removeAttribute("src"); l.video.load(); } catch (_) {} });
@@ -1151,16 +1168,21 @@ function initForm() {
     const data = Object.fromEntries(new FormData(form).entries());
 
     if (!FORM_ENDPOINT) {
-      // No backend is configured. Say so plainly rather than pretending.
-      status.classList.add("is-error");
-      const subject = encodeURIComponent(`Project enquiry — ${data.name}`);
+      /* No mailbox is wired up yet. Never pretend an enquiry was sent - but
+         say it in the visitor's language, not the developer's, and hand them
+         a one-click way to send it for real. */
+      status.classList.add("is-note");
+      const subject = encodeURIComponent("Project enquiry \u2014 " + data.name);
       const body = encodeURIComponent(
-        Object.entries(data).map(([k, v]) => `${k}: ${v}`).join("\n")
+        Object.entries(data).map(([k, v]) => k + ": " + v).join("\n")
       );
       status.innerHTML =
-        `No submission endpoint is configured yet, so this enquiry has <strong>not</strong> been sent. ` +
-        `Set <code>FORM_ENDPOINT</code> in <code>js/main.js</code>, or ` +
-        `<a href="mailto:${SITE.email}?subject=${subject}&body=${body}" style="color:var(--gold);text-decoration:underline">send it by email instead</a>.`;
+        "This site is not yet connected to a mailbox, so your enquiry has " +
+        "<strong>not</strong> been sent. " +
+        '<a href="mailto:' + SITE.email + "?subject=" + subject + "&body=" + body +
+        '">Send it by email</a> \u2014 everything you typed is already filled in ' +
+        '\u2014 or call <a href="tel:' + SITE.phone.replace(/\s/g, "") + '">' +
+        SITE.phone + "</a>.";
       return;
     }
 

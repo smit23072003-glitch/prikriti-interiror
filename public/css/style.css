@@ -727,6 +727,14 @@ h2 em{font-style:italic;color:var(--gold)}
 .form__status{font-size:13px;color:var(--ink-2);max-width:48ch;line-height:1.6}
 .form__status.is-error{color:#A33C25}
 .form__status.is-ok{color:var(--gold)}
+/* Not a failure, a standing note - so it should not read as alarm. */
+.form__status.is-note{
+  color:var(--ink-2);
+  border-left:1px solid var(--gold);
+  padding-left:14px;
+}
+.form__status a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.form__status a:hover{color:var(--ink)}
 
 .contact__ctas{display:flex;flex-direction:column;gap:12px}
 .cta{
