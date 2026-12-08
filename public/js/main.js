@@ -22,6 +22,17 @@ const SITE = {
    While it is null the form validates but refuses to claim it was sent. */
 const FORM_ENDPOINT = null;
 
+/* Bump this whenever scripts/process.sh regenerates the hero videos.
+
+   The media is served with a one-year immutable cache, which is right for
+   files this large — but it also means a browser that has already taken a
+   copy will never ask for it again. Without a new token in the URL, anyone
+   who loaded a previous build keeps that build, broken or not, for a year.
+   Changing this string changes the URL, so everyone picks up the new cut
+   at once and the long cache stays safe to keep. */
+const MEDIA_VERSION = "90fps-1";
+const versioned = url => url + (url.includes("?") ? "&" : "?") + "v=" + MEDIA_VERSION;
+
 /* How the hero moves. Raise the band heights to make the walkthrough slower
    (more scrolling per room); raise the durations to make the room changes
    more languid; lower `lerp` to make the video glide further behind the
@@ -559,7 +570,7 @@ function createHero() {
 
   /* ---- loading ---- */
   async function loadLayer(l) {
-    const url = useMobile ? l.project.mobileVideo : l.project.video;
+    const url = versioned(useMobile ? l.project.mobileVideo : l.project.video);
     try {
       const res = await fetch(url, { cache: "force-cache" });
       if (!res.ok) throw new Error(res.status + " " + res.statusText);

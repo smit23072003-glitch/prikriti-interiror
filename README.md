@@ -121,6 +121,21 @@ and the footer column automatically. `MATERIALS`, `PROCESS_STEPS`,
 notice saying so. **Replace it with real, permissioned quotes before publishing,
 and delete the `.quotes__demo` paragraph from `index.html`.**
 
+### After you regenerate the videos
+
+Bump `MEDIA_VERSION` in `js/main.js`:
+
+```js
+const MEDIA_VERSION = "90fps-1";
+```
+
+The hero media is served with a one-year immutable cache (set in
+`vercel.json`), which is right for files this large — but it also means a
+browser that already has a copy will never ask for it again. Change this
+string and the URL changes with it, so every visitor picks up the new cut at
+once. **Forget this and anyone who saw the previous build keeps it for a
+year**, broken or not.
+
 ### Making the contact form actually send
 
 Out of the box `FORM_ENDPOINT` is `null`. The form validates fully, but on
