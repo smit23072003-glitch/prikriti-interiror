@@ -1,0 +1,28 @@
+# What Vercel must NOT upload.
+#
+# The deployable site is the public/ folder. Everything listed here either
+# belongs to the old Next.js app that happens to share this folder, or is a
+# source master that the live site never loads.
+#
+# Note: this only trims the upload. What actually stops Vercel from building
+# the Next.js app is vercel.json, which pins the framework to "other" and
+# overrides the build command.
+
+# the raw Veo downloads — 21 MB that nothing on the site requests
+public/video
+
+# assets belonging to the old Next.js site
+public/images
+
+# the old Next.js app's source
+app
+components
+lib
+
+# local-only tooling and documentation
+node_modules
+.next
+out
+.claude
+scripts
+docs
