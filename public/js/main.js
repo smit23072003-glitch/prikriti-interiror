@@ -178,6 +178,11 @@ let heroCtl = null;
    governor would otherwise drag the visitor straight back. Without it every
    link on the page is dead for as long as the hero is pinned. */
 let heroRelease = () => {};
+
+/* True while the hero is pinned. The bar reads this: inside the hero the
+   scroll is being actively corrected by the governor many times a second, so
+   anything that reacts to scroll *direction* would flap. */
+let heroPinned = false;
 const teardown = [];
 
 /* -------------------------------------------------------------------------
@@ -482,16 +487,24 @@ function initNav() {
   const nav = $("#nav");
   const burger = $("#burger");
   const menu = $("#menu");
-  let last = window.scrollY;
+  /* The bar is fixed. It does not hide on scroll-down and reappear on
+     scroll-up, because the hero's governor corrects the scroll position many
+     times a second and any reaction to scroll *direction* flaps against it -
+     which is what made the bar blink and smear over the footage.
+
+     The only thing that changes is whether it carries a background, and that
+     uses two thresholds far enough apart that a pixel of movement cannot
+     toggle it. */
+  const STUCK_ON = 72;
+  const STUCK_OFF = 40;
 
   const onScroll = () => {
     const y = window.scrollY;
-    nav.classList.toggle("is-stuck", y > 60);
-    if (!menu.classList.contains("is-open")) {
-      nav.classList.toggle("is-hidden", y > last && y > 300);
-    }
-    last = y;
+    const stuck = nav.classList.contains("is-stuck");
+    if (!stuck && y > STUCK_ON) nav.classList.add("is-stuck");
+    else if (stuck && y < STUCK_OFF) nav.classList.remove("is-stuck");
   };
+
   window.addEventListener("scroll", onScroll, { passive: true });
   teardown.push(() => window.removeEventListener("scroll", onScroll));
 
@@ -738,7 +751,8 @@ function createHero() {
     pinSpacing: true,
     anticipatePin: 1,
     invalidateOnRefresh: true,
-    onUpdate(self) { targetP = self.progress; }
+    onUpdate(self) { targetP = self.progress; },
+    onToggle(self) { document.body.classList.toggle("hero-pinned", self.isActive); }
   });
 
   /* Total seconds of footage in the whole hero, used to convert between clip
@@ -879,6 +893,7 @@ function createHero() {
       window.removeEventListener("pointermove", onMove);
       clearTimeout(jumpTimer);
       heroRelease = () => {};
+      document.body.classList.remove("hero-pinned");
       heroIO.disconnect();
       cancelAnimationFrame(frameRaf);
       layers.forEach(l => { try { l.video.pause(); l.video.removeAttribute("src"); l.video.load(); } catch (_) {} });

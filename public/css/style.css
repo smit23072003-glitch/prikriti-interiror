@@ -228,7 +228,10 @@ h1,h2,h3,p,figure,blockquote{margin:0}
 .nav.is-stuck .btn--ghost{border-color:var(--line)}
 .nav.is-stuck .btn--ghost:hover{border-color:var(--gold);color:var(--gold)}
 .nav__loc{color:inherit;opacity:.72}
+/* The bar never translates. .is-hidden is kept only so that a future
+   auto-hide has somewhere to live; nothing applies it today. */
 .nav.is-hidden{transform:translateY(-110%)}
+body.hero-pinned .nav{transform:none !important}
 /* the menu overlay is closed with the same button that opens it, so the bar
    must never be hidden while the menu is open */
 body.menu-open .nav.is-hidden{transform:none}
